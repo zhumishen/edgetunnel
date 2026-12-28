@@ -1,8 +1,14 @@
-name = "v20251104"
+name = "t8r4m2k7p"
 main = "_worker.js"
 compatibility_date = "2025-11-04"
 keep_vars = true
 
-#[[kv_namespaces]]
-#binding = "KV"			#KV绑定名默认不可修改
-#id = ""				#KV数据库id
+[[kv_namespaces]]
+binding = "KV"
+id = "15508ed9b52b4144a877f6e554d56731"
+
+
+
+
+
+
