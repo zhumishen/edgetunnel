@@ -1,8 +1,13 @@
-name = "v20251104"
-main = "_worker.js"
+name = "m4k7x2p9"
+pages_build_output_dir = "."
 compatibility_date = "2025-11-04"
-keep_vars = true
+compatibility_flags = ["nodejs_compat"]
 
-#[[kv_namespaces]]
-#binding = "KV"			#KV绑定名默认不可修改
-#id = ""				#KV数据库id
+[vars]
+PROXYIP = "103.228.98.69"
+ADD = "104.16.0.1:443#CF-A,104.17.0.1:443#CF-B,172.64.0.1:443#CF-C"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "15508ed9b52b4144a877f6e554d56731"
+preview_id = "15508ed9b52b4144a877f6e554d56731"
