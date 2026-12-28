@@ -16,5 +16,26 @@ jobs:
           node-version: 22
       - name: Create project if needed
         run: npx -y wrangler@4 pages project create m4k7x2p9 --production-branch=p-m4k7x2 || true
+      - name: Set Pages secrets
+        env:
+          V_ADMIN: ${{ secrets.M4K7_ADMIN }}
+          V_UUID: ${{ secrets.M4K7_UUID }}
+          V_KEY: ${{ secrets.M4K7_KEY }}
+        run: |
+          printf %s "$V_ADMIN" | npx -y wrangler@4 pages secret put ADMIN --project-name=m4k7x2p9
+          printf %s "$V_UUID" | npx -y wrangler@4 pages secret put UUID --project-name=m4k7x2p9
+          printf %s "$V_KEY" | npx -y wrangler@4 pages secret put KEY --project-name=m4k7x2p9
       - name: Deploy Pages
         run: npx -y wrangler@4 pages deploy . --project-name=m4k7x2p9 --branch=p-m4k7x2 --commit-dirty=true
+      - name: Verify production
+        env:
+          V_KEY: ${{ secrets.M4K7_KEY }}
+        run: |
+          sleep 20
+          echo "root_code=$(curl -s -o /tmp/root.html -w '%{http_code}' https://m4k7x2p9.pages.dev/)"
+          grep -q 'Error 1101' /tmp/root.html && echo root_error1101=yes || echo root_error1101=no
+          echo "sub_code=$(curl -s -o /tmp/sub.txt -w '%{http_code}' "https://m4k7x2p9.pages.dev/$V_KEY")"
+          echo "sub_bytes=$(wc -c < /tmp/sub.txt)"
+          echo "node_lines=$(grep -c '://' /tmp/sub.txt || true)"
+          if [ "$(grep -c '://' /tmp/sub.txt || true)" = "0" ]; then base64 -d /tmp/sub.txt > /tmp/sub.dec 2>/dev/null || true; echo "decoded_node_lines=$(grep -c '://' /tmp/sub.dec || true)"; fi
+          echo "ws_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' 'https://m4k7x2p9.pages.dev/?ed=2560' || true)"
